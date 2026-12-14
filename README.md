@@ -1,4 +1,44 @@
-# DX-Ball reconstruction
+# DX-Ball Ultra (240Hz + VSync)
+
+A modernized fork of **[N0zoM1z0/dx-ball](https://github.com/N0zoM1z0/dx-ball)** that brings **1996 DX-Ball v1.07** to modern high-refresh-rate monitors with a native **Direct3D 11 + DXGI Flip-Model** backend, **hardware VSync**, and **sub-pixel 240Hz motion interpolation**—with zero DirectDraw dependency and zero external runtime DLLs.
+
+### What DX-Ball Ultra adds
+- **Native Direct3D 11 + DXGI Flip-Model (`src/ultra/`)**: Replaces legacy DirectDraw with `DXGI_SWAP_EFFECT_FLIP_DISCARD`, `SetMaximumFrameLatency(1)`, and hardware `Present(1, 0)` VSync for tear-free, low-latency 240Hz (or any monitor refresh rate) presentation.
+- **GPU Palette Shader**: Uploads the 640×480 8-bit framebuffer and 256-color palette directly to the GPU so all original palette animations, fades, copper bars, and full-particle hardware effects run effortlessly at high refresh rates.
+- **Authentic 60Hz Physics + 240Hz Sub-Pixel Motion**: Runs the original 1996 simulation in an exact **60.000 Hz** fixed-timestep accumulator (100% authentic ball speeds, bounce math, and timings) while rendering balls, lasers, power-ups, and 2×2 particles with fractional sub-pixel GPU interpolation—plus live 240Hz mouse tracking and latched click input on the paddle.
+- **Modern Windows Support**: Per-Monitor DPI-aware borderless fullscreen and resizable 4:3 windowed mode, exact 4:3 mouse coordinate mapping, DirectSound SFX + WinMM MIDI music intact, and a fix for the original 1996 32-bit QPC timer wrap on modern Windows.
+
+### Hotkeys & Launch Options
+| Input | Action |
+| --- | --- |
+| `Alt + Enter` | Toggle Borderless Fullscreen / Windowed |
+| `F9` | Toggle **Ultra Smooth (240Hz)** vs **Classic Stepped (60Hz)** |
+| `F10` | Toggle Hardware VSync ON / OFF |
+| `F11` | Toggle FPS / frame-time HUD |
+| `F8` | Toggle Fit 4:3 vs Exact Integer Scaling |
+| `F5` / `F6` | Random MIDI track / stop music (`P` pause, `Esc` menu/quit) |
+
+Optional CLI flags: `--windowed`, `--fullscreen`, `--classic`, `--no-vsync`, `--no-hud`.
+
+### Build & Run DX-Ball Ultra (Windows)
+Original DX-Ball v1.07 assets (`mball2.sbk`, `default.bds`, `.pcx`, `.wav`, `.mds`, etc.) are not included in this repository—place your copy in a `game/` folder next to the executable.
+
+Using **LLVM-MinGW (UCRT)** + **CMake** + **Ninja**:
+
+```powershell
+cmake -S . -B build/ultra -G Ninja `
+  -DCMAKE_C_COMPILER=i686-w64-mingw32-clang.exe `
+  -DCMAKE_CXX_COMPILER=i686-w64-mingw32-clang++.exe `
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build/ultra --target dxball_ultra
+copy build\ultra\dxball_ultra.exe game\dxball_ultra.exe
+```
+
+Then run **`Play DX-Ball Ultra.cmd`** (or `game\dxball_ultra.exe`).
+
+---
+
+## Upstream: DX-Ball reconstruction
 
 This project reconstructs English DX-Ball v1.07 as readable C/C++ using the
 original executable and resources. Codex uses [REA](https://github.com/morluto/rea)
