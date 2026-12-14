@@ -195,4 +195,94 @@ if(WIN32)
     if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
         target_compile_options(dxball PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
+
+    # DX-Ball Ultra: Native Direct3D 11 + 240Hz VSync + Sub-pixel Interpolated Engine
+    set(DXBALL_ULTRA_CORE_SOURCES
+        src/allocator.c
+        src/runtime_absolute.c
+        src/random.c
+        src/allocator_host.c
+        src/cpp_allocator.cpp
+        src/boards.c
+        src/resources.cpp
+        src/blt_keyed_sprite.cpp
+        src/blt_sprite.cpp
+        src/capture_sprite.cpp
+        src/draw_keyed_sprite.cpp
+        src/draw_rotated_sprite.cpp
+        src/draw_sprite.cpp
+        src/glyphs.cpp
+        src/load_live_palette.cpp
+        src/load_saved_palette.cpp
+        src/load_sprite_bank.cpp
+        src/load_surface_palette.cpp
+        src/release_sprite.cpp
+        src/release_sprite_bank.cpp
+        src/select_font_bank.cpp
+        src/select_sprite_bank.cpp
+        src/stretch_keyed_sprite.cpp
+        src/rotation.cpp
+        src/raster.cpp
+        src/fill_polygon.cpp
+        src/fill_polygon_clipped.cpp
+        src/raster_host.cpp
+        src/list_initializers.cpp
+        src/bitmap.c
+        src/gameplay.c
+        src/effects.c
+        src/particles.c
+        src/bonuses.cpp
+        src/geometry.c
+        src/paddle.c
+        src/round.c
+        src/trig.c
+        src/balls.cpp
+        src/core.c
+        src/runtime.cpp
+        src/paddle_render.cpp
+        src/clock.cpp
+        src/round_reset.cpp
+        src/display.cpp
+        src/last_brick.cpp
+        src/device.cpp
+        src/platform.c
+        src/platform_host.c
+        src/startup.c
+        src/ui.c
+        src/drawing_primitives.cpp
+        src/intro.cpp
+        src/gameover.c
+        src/editor.c
+        src/midi.cpp
+        src/music.cpp
+        src/file.c
+        src/memory.c
+        src/sound.c
+    )
+    add_executable(dxball_ultra WIN32
+        ${DXBALL_ULTRA_CORE_SOURCES}
+        src/ultra/ultra_ddraw.cpp
+        src/ultra/ultra_d3d11.cpp
+        src/ultra/ultra_sim_interp.cpp
+        src/ultra/ultra_frame_wait.cpp
+        src/ultra/ultra_windows_adapter.c
+        src/ultra/ultra_main.cpp
+    )
+    target_include_directories(dxball_ultra PRIVATE src src/ultra)
+    target_link_libraries(dxball_ultra PRIVATE d3d11 dxgi dsound winmm user32 gdi32)
+    if(MINGW)
+        target_link_options(dxball_ultra PRIVATE -static)
+    endif()
+    set_source_files_properties(
+        src/ultra/ultra_ddraw.cpp
+        src/ultra/ultra_d3d11.cpp
+        src/ultra/ultra_sim_interp.cpp
+        src/ultra/ultra_frame_wait.cpp
+        src/ultra/ultra_main.cpp
+        PROPERTIES COMPILE_OPTIONS "-std=c++17;-O2;-Wall;-Wextra"
+    )
+    set_source_files_properties(
+        src/ultra/ultra_windows_adapter.c
+        PROPERTIES COMPILE_OPTIONS "-O2;-Wall;-Wextra"
+    )
 endif()
